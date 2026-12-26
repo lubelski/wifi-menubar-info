@@ -1,5 +1,7 @@
 # wifi-menubar
 
+<img src="docs/icon.png" width="128" alt="The wifi-menubar app icon: white Wi-Fi arcs above a long bar and a shorter, fainter bar, on a blue background">
+
 A small macOS menu bar app that shows the name of your Wi-Fi network, with the signal and link rate in smaller text below it.
 
 <img src="docs/menubar-text.png" width="640" alt="The menu bar text on light and dark menu bars: a network name over 93% 573 Mbps, then other kinds of network name, no Location access, not connected, and Wi-Fi off">
@@ -25,7 +27,8 @@ Requires macOS 27, Apple silicon, and Xcode.
 ```sh
 ./scripts/bundle.sh                # builds build/wifi-menubar.app
 ./scripts/bundle.sh --install      # moves it to ~/Applications and launches it
-./scripts/render-menubar-text.sh   # redraws the images in docs/
+./scripts/render-menubar-text.sh   # redraws the menu bar images in docs/
+./scripts/render-icon.sh           # redraws the app icon and docs/icon.png
 swift test
 ```
 

@@ -30,6 +30,32 @@ if [[ "$STAMPED" != "$SDK_VERSION" ]]; then
   exit 1
 fi
 
+# The app icon. actool compiles the Icon Composer file into Assets.car, which macOS draws with
+# the system's glass, and AppIcon.icns, a flat copy for places that read only that.
+# scripts/render-icon.sh redraws the artwork.
+#
+# The paths are absolute because actool hands the work to a daemon, ibtoold, that outlives the
+# command. The daemon resolves a relative path against the folder it was started in, which can
+# be another project's.
+RESOURCES="$PWD/$APP/Contents/Resources"
+mkdir -p "$RESOURCES"
+ICON_WORK="$(mktemp -d)"
+trap 'rm -rf "$ICON_WORK"' EXIT
+if ! xcrun actool "$PWD/Resources/AppIcon.icon" --compile "$RESOURCES" \
+  --platform macosx --minimum-deployment-target "$MIN_OS" --app-icon AppIcon \
+  --output-partial-info-plist "$ICON_WORK/icon.plist" --errors --warnings \
+  --output-format human-readable-text >"$ICON_WORK/actool.log" 2>&1; then
+  cat "$ICON_WORK/actool.log" >&2
+  echo "error: actool failed to compile Resources/AppIcon.icon" >&2
+  exit 1
+fi
+for f in Assets.car AppIcon.icns; do
+  if [[ ! -f "$RESOURCES/$f" ]]; then
+    echo "error: actool did not produce $f from Resources/AppIcon.icon" >&2
+    exit 1
+  fi
+done
+
 LOCATION_REASON="wifi-menubar uses this only to read the name of your Wi-Fi network, which macOS shares only with apps that have Location access."
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -41,6 +67,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>dev.lubelski.wifi-menubar</string>
   <key>CFBundleExecutable</key><string>wifi-menubar</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundleShortVersionString</key><string>0.1</string>
   <key>CFBundleVersion</key><string>$(git rev-list --count HEAD 2>/dev/null || echo 1)</string>
   <key>LSMinimumSystemVersion</key><string>$MIN_OS</string>
