@@ -20,9 +20,19 @@ Without the permission, the menu bar shows "Wi-Fi" in place of the name, and the
 
 The percentage is a straight line from 0% at -100 dBm to 100% at -30 dBm. There is no official formula, so other apps show different numbers.
 
-## Build
+## Install
 
-Requires macOS 27, Apple silicon, and Xcode.
+There is no download yet, so build it from source. It needs macOS 27, Apple silicon, and Xcode with Swift 6.4 or later.
+
+```sh
+git clone https://github.com/lubelski/wifi-menubar-info.git
+cd wifi-menubar-info
+./scripts/bundle.sh --install
+```
+
+This puts the app in `~/Applications` and opens it.
+
+## Development
 
 ```sh
 ./scripts/bundle.sh                # builds build/wifi-menubar-info.app
@@ -32,7 +42,7 @@ Requires macOS 27, Apple silicon, and Xcode.
 swift test
 ```
 
-macOS ties the Location permission to the app's signature. `bundle.sh` signs with a fixed certificate when it finds one, so the permission survives a rebuild. The comments in the script say which certificate. An ad hoc build has to ask again.
+macOS ties the Location permission to the app's signature. By default the app is signed ad hoc, so macOS asks again after each rebuild. To keep the permission, set `WIFI_MENUBAR_INFO_SIGNING_IDENTITY` to the name of a code signing certificate in your keychain.
 
 `docs/name-sizes.png` compares sizes for the network name. The size in use is `nameSize` in `MenuBarDrawing.swift`.
 

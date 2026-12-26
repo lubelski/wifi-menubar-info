@@ -80,9 +80,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Sign. The identity is WIFI_MENUBAR_INFO_SIGNING_IDENTITY when it is set, or else this Mac's
-# self-signed "mac-os-agent development" certificate, so macOS keeps the Location grant from an
-# earlier build. Without either one the app is signed ad hoc.
+# Sign. The identity is WIFI_MENUBAR_INFO_SIGNING_IDENTITY when it is set, or else the
+# self-signed "mac-os-agent development" certificate on the maintainer's Mac, so macOS keeps the
+# Location grant from an earlier build. Without either one the app is signed ad hoc.
 IDENTITY="${WIFI_MENUBAR_INFO_SIGNING_IDENTITY:-}"
 if [[ -z "$IDENTITY" ]]; then
   IDENTITY="-"

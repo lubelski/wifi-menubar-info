@@ -2,7 +2,7 @@
 
 `README.md` covers what the app does and how to build it.
 
-- Will uses this Mac. Do not launch or install the app, or trigger its Location prompt, without asking first.
+- The owner may be using the Mac you run on. Do not launch or install the app, or trigger its Location prompt, without asking first.
 - Run the app only from the bundle that `scripts/bundle.sh` builds. `swift run` has no Info.plist, so the Location prompt cannot appear.
 - After a change to the menu bar text, run `scripts/render-menubar-text.sh`, look at both images in `docs/`, and commit them.
 - Never put a real network name, MAC address, or IP address in the repo.
