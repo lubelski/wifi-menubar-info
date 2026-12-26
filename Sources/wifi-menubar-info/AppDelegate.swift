@@ -3,11 +3,12 @@ import ServiceManagement
 import WiFiMenuBarInfoCore
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemValidation {
     private static let pollInterval: TimeInterval = 4
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let reader = WiFiReader()
+    private let updater = AppUpdater()
     private var events: WiFiEvents?
     private var location: LocationPermission?
     private var timer: Timer?
@@ -22,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let problemItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let locationItem = NSMenuItem(
         title: "Network Name Needs Location Access…", action: #selector(allowLocation), keyEquivalent: "")
+    private let updateItem = NSMenuItem(
+        title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
     private let loginItem = NSMenuItem(title: "", action: #selector(toggleOpenAtLogin), keyEquivalent: "")
     private var detailItems: [(detail: MenuDetail, item: NSMenuItem)] = []
 
@@ -114,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(loginItem)
         menu.addItem(NSMenuItem(title: "Wi-Fi Settings…", action: #selector(openWiFiSettings), keyEquivalent: ""))
+        if updater.isAvailable { menu.addItem(updateItem) }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
         return menu
@@ -150,6 +154,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        item !== updateItem || updater.canCheck
+    }
+
     // MARK: - Actions
 
     @objc private func copyDetail(_ sender: NSMenuItem) {
@@ -174,6 +182,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSApp.activate()
             NSAlert(error: error).runModal()
         }
+    }
+
+    @objc private func checkForUpdates() {
+        // Sparkle's window would open behind other apps, since this app is never in front.
+        NSApp.activate()
+        updater.checkForUpdates()
     }
 
     @objc private func openWiFiSettings() {
