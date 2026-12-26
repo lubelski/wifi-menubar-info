@@ -40,7 +40,7 @@ func percentMapping(dBm: Int, percent: Int) {
 @Test func connectedText() {
     let text = MenuBarText(state: WiFiState(example))
     #expect(text.name == "Example")
-    #expect(text.details.map(\.text) == ["93% 573 Mbps", "93% 573"])
+    #expect(text.details.map(\.text) == ["93% - 573 Mbps", "93% - 573"])
 }
 
 @Test(arguments: [(WiFiState.off, "Off"), (.notConnected, "Not Connected"), (.unavailable, "Unavailable")])
@@ -58,15 +58,19 @@ func anyNetworkNameStaysOnOneLine(name: String, shown: String) {
     #expect(MenuBarText(state: WiFiState(snapshot { $0.networkName = name })).name == shown)
 }
 
-@Test func missingReadingsShowADash() {
-    let state = WiFiState(WiFiSnapshot(isPoweredOn: true, networkName: "Example"))
-    #expect(MenuBarText(state: state).details.map(\.text) == ["–% – Mbps", "–% –"])
+@Test func missingReadingsAreLeftOut() {
+    func details(_ change: (inout WiFiSnapshot) -> Void) -> [String] {
+        MenuBarText(state: .connected(snapshot(change))).details.map(\.text)
+    }
+    #expect(details { $0.signalDBm = nil } == ["573 Mbps", "573"])
+    #expect(details { $0.linkRateMbps = nil } == ["93%", "93%"])
+    #expect(details { $0.signalDBm = nil; $0.linkRateMbps = nil } == ["Connected", "Connected"])
 }
 
 @Test func reservedWidthDoesNotDependOnTheDigits() {
     let weak = WiFiState(snapshot { $0.signalDBm = -96; $0.linkRateMbps = 6 })
-    #expect(MenuBarText(state: weak).details.map(\.widest) == ["100% 000 Mbps", "100% 000"])
-    #expect(MenuBarText(state: WiFiState(example)).details.map(\.widest) == ["100% 000 Mbps", "100% 000"])
+    #expect(MenuBarText(state: weak).details.map(\.widest) == ["100% - 000 Mbps", "100% - 000"])
+    #expect(MenuBarText(state: WiFiState(example)).details.map(\.widest) == ["100% - 000 Mbps", "100% - 000"])
 }
 
 @Test func rateWidthGrowsAndStaysUntilDisconnected() {
