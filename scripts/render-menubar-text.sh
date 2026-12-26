@@ -11,7 +11,7 @@ if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app ]]; then
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
 
-swift build --target WiFiMenuBarCore >/dev/null
+swift build --target WiFiMenuBarInfoCore >/dev/null
 BIN="$(swift build --show-bin-path)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -19,5 +19,5 @@ OUT="${1:-docs}"
 mkdir -p "$OUT"
 
 xcrun swiftc -target arm64-apple-macosx27.0 -I "$BIN/Modules" -I "$BIN" -o "$WORK/render" \
-  "$BIN/WiFiMenuBarCore.o" Sources/wifi-menubar/MenuBarDrawing.swift scripts/menubar-text/main.swift
+  "$BIN/WiFiMenuBarInfoCore.o" Sources/wifi-menubar-info/MenuBarDrawing.swift scripts/menubar-text/main.swift
 "$WORK/render" "$OUT"

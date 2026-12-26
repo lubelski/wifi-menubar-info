@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds build/wifi-menubar.app. Pass --install to move it to ~/Applications and launch it.
+# Builds build/wifi-menubar-info.app. Pass --install to move it to ~/Applications and launch it.
 #
-# WIFI_MENUBAR_SIGNING_IDENTITY, optional, is the signing identity. See "Sign" below for the
+# WIFI_MENUBAR_INFO_SIGNING_IDENTITY, optional, is the signing identity. See "Sign" below for the
 # default.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -11,10 +11,10 @@ if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app ]]; then
 fi
 
 swift build -c release --arch arm64
-BIN="$(swift build -c release --arch arm64 --show-bin-path)/wifi-menubar"
+BIN="$(swift build -c release --arch arm64 --show-bin-path)/wifi-menubar-info"
 
-APP="build/wifi-menubar.app"
-EXECUTABLE="$APP/Contents/MacOS/wifi-menubar"
+APP="build/wifi-menubar-info.app"
+EXECUTABLE="$APP/Contents/MacOS/wifi-menubar-info"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$EXECUTABLE"
@@ -56,16 +56,16 @@ for f in Assets.car AppIcon.icns; do
   fi
 done
 
-LOCATION_REASON="wifi-menubar uses this only to read the name of your Wi-Fi network, which macOS shares only with apps that have Location access."
+LOCATION_REASON="wifi-menubar-info uses this only to read the name of your Wi-Fi network, which macOS shares only with apps that have Location access."
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>wifi-menubar</string>
-  <key>CFBundleDisplayName</key><string>wifi-menubar</string>
-  <key>CFBundleIdentifier</key><string>dev.lubelski.wifi-menubar</string>
-  <key>CFBundleExecutable</key><string>wifi-menubar</string>
+  <key>CFBundleName</key><string>wifi-menubar-info</string>
+  <key>CFBundleDisplayName</key><string>wifi-menubar-info</string>
+  <key>CFBundleIdentifier</key><string>dev.lubelski.wifi-menubar-info</string>
+  <key>CFBundleExecutable</key><string>wifi-menubar-info</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
@@ -80,10 +80,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Sign. The identity is WIFI_MENUBAR_SIGNING_IDENTITY when it is set, or else this Mac's
+# Sign. The identity is WIFI_MENUBAR_INFO_SIGNING_IDENTITY when it is set, or else this Mac's
 # self-signed "mac-os-agent development" certificate, so macOS keeps the Location grant from an
 # earlier build. Without either one the app is signed ad hoc.
-IDENTITY="${WIFI_MENUBAR_SIGNING_IDENTITY:-}"
+IDENTITY="${WIFI_MENUBAR_INFO_SIGNING_IDENTITY:-}"
 if [[ -z "$IDENTITY" ]]; then
   IDENTITY="-"
   if security find-certificate -c "mac-os-agent development" >/dev/null 2>&1; then
@@ -100,14 +100,14 @@ fi
 echo "Built $APP"
 
 if [[ "${1:-}" == "--install" ]]; then
-  DEST=~/Applications/wifi-menubar.app
+  DEST=~/Applications/wifi-menubar-info.app
   # Stop the running copy and wait for it to exit, so two items never show at once.
-  if pkill -x wifi-menubar; then
+  if pkill -x wifi-menubar-info; then
     for _ in {1..50}; do
-      pgrep -x wifi-menubar >/dev/null || break
+      pgrep -x wifi-menubar-info >/dev/null || break
       sleep 0.1
     done
-    pkill -9 -x wifi-menubar || true
+    pkill -9 -x wifi-menubar-info || true
   fi
   mkdir -p ~/Applications
   rm -rf "$DEST"

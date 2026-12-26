@@ -8,4 +8,4 @@
 - Never put a real network name, MAC address, or IP address in the repo.
 - The layout is settled: the network name on one line and the details on one line below it. A network name can be any string, so never split it or assume it has spaces.
 - A missing network name does not mean the Mac is disconnected. macOS also hides it when the app has no Location access.
-- Logic that needs no AppKit or CoreWLAN goes in `Sources/WiFiMenuBarCore`, with tests.
+- Logic that needs no AppKit or CoreWLAN goes in `Sources/WiFiMenuBarInfoCore`, with tests.

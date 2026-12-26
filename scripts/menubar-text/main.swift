@@ -1,7 +1,7 @@
 // Draws docs/menubar-text.png and docs/name-sizes.png. Run it through
 // scripts/render-menubar-text.sh, which compiles it with the app's drawing code.
 import AppKit
-import WiFiMenuBarCore
+import WiFiMenuBarInfoCore
 
 struct Row {
     var label: String

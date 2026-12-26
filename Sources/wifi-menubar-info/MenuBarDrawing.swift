@@ -1,5 +1,5 @@
 import AppKit
-import WiFiMenuBarCore
+import WiFiMenuBarInfoCore
 
 /// Draws the menu bar text: the network name, and smaller, fainter details below it.
 enum MenuBarDrawing {

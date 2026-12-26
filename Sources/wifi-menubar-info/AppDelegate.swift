@@ -1,6 +1,6 @@
 import AppKit
 import ServiceManagement
-import WiFiMenuBarCore
+import WiFiMenuBarInfoCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Menu bar managers can use the label to tell items apart, so a label that changed with
         // each reading would look like a new item each time. The readings go in the value.
         statusItem.button?.setAccessibilityLabel("Wi-Fi")
-        statusItem.autosaveName = "wifi-menubar"
+        statusItem.autosaveName = "wifi-menubar-info"
         statusItem.menu = makeMenu()
         location = LocationPermission { [weak self] in self?.locationPermissionChanged() }
         events = WiFiEvents { [weak self] in

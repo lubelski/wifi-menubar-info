@@ -15,7 +15,7 @@ final class WiFiEvents: NSObject, CWEventDelegate {
             do {
                 try client.startMonitoringEvent(with: event)
             } catch {
-                NSLog("wifi-menubar: no events of type \(event.rawValue): \(error.localizedDescription)")
+                NSLog("wifi-menubar-info: no events of type \(event.rawValue): \(error.localizedDescription)")
             }
         }
     }

@@ -1,6 +1,6 @@
-# wifi-menubar
+# wifi-menubar-info
 
-<img src="docs/icon.png" width="128" alt="The wifi-menubar app icon: white Wi-Fi arcs above a long bar and a shorter, fainter bar, on a blue background">
+<img src="docs/icon.png" width="128" alt="The wifi-menubar-info app icon: white Wi-Fi arcs above a long bar and a shorter, fainter bar, on a blue background">
 
 A small macOS menu bar app that shows the name of your Wi-Fi network, with the signal and link rate in smaller text below it.
 
@@ -12,7 +12,7 @@ The menu lists the network name, signal, noise, link rate, channel, Wi-Fi standa
 
 ## Location access
 
-macOS shares the network name only with apps that have Location access, so wifi-menubar asks for it on first launch. It uses the permission only to read the network name and never asks for your location. It sends nothing anywhere.
+macOS shares the network name only with apps that have Location access, so wifi-menubar-info asks for it on first launch. It uses the permission only to read the network name and never asks for your location. It sends nothing anywhere.
 
 Without the permission, the menu bar shows "Wi-Fi" in place of the name, and the menu has an item to allow access.
 
@@ -25,7 +25,7 @@ The percentage is a straight line from 0% at -100 dBm to 100% at -30 dBm. There 
 Requires macOS 27, Apple silicon, and Xcode.
 
 ```sh
-./scripts/bundle.sh                # builds build/wifi-menubar.app
+./scripts/bundle.sh                # builds build/wifi-menubar-info.app
 ./scripts/bundle.sh --install      # moves it to ~/Applications and launches it
 ./scripts/render-menubar-text.sh   # redraws the menu bar images in docs/
 ./scripts/render-icon.sh           # redraws the app icon and docs/icon.png

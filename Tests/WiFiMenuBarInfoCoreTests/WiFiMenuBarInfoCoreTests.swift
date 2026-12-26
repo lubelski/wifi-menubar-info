@@ -1,5 +1,5 @@
 import Testing
-@testable import WiFiMenuBarCore
+@testable import WiFiMenuBarInfoCore
 
 private let example = WiFiSnapshot(
     isPoweredOn: true, networkName: "Example", signalDBm: -35, noiseDBm: -95, linkRateMbps: 573,

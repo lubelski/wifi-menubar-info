@@ -1,11 +1,11 @@
 import CoreWLAN
 import Foundation
-import WiFiMenuBarCore
+import WiFiMenuBarInfoCore
 
 /// Reads the Wi-Fi interface through CoreWLAN. It has its own queue because each value is a
 /// call to a system service, which can be slow right after the Mac wakes.
 actor WiFiReader {
-    private let queue = DispatchSerialQueue(label: "dev.lubelski.wifi-menubar.reader")
+    private let queue = DispatchSerialQueue(label: "dev.lubelski.wifi-menubar-info.reader")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     private var client = CWWiFiClient()

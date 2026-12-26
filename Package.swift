@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "wifi-menubar",
+    name: "wifi-menubar-info",
     platforms: [.macOS(.v27)],
     targets: [
-        .target(name: "WiFiMenuBarCore"),
-        .executableTarget(name: "wifi-menubar", dependencies: ["WiFiMenuBarCore"]),
-        .testTarget(name: "WiFiMenuBarCoreTests", dependencies: ["WiFiMenuBarCore"]),
+        .target(name: "WiFiMenuBarInfoCore"),
+        .executableTarget(name: "wifi-menubar-info", dependencies: ["WiFiMenuBarInfoCore"]),
+        .testTarget(name: "WiFiMenuBarInfoCoreTests", dependencies: ["WiFiMenuBarInfoCore"]),
     ]
 )
