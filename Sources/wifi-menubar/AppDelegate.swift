@@ -26,6 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var detailItems: [(detail: MenuDetail, item: NSMenuItem)] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Menu bar managers can use the label to tell items apart, so a label that changed with
+        // each reading would look like a new item each time. The readings go in the value.
+        statusItem.button?.setAccessibilityLabel("Wi-Fi")
+        statusItem.autosaveName = "wifi-menubar"
         statusItem.menu = makeMenu()
         location = LocationPermission { [weak self] in self?.locationPermissionChanged() }
         events = WiFiEvents { [weak self] in
@@ -84,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateButton(_ state: WiFiState) {
         guard let button = statusItem.button else { return }
-        button.setAccessibilityLabel(state.accessibilityLabel)
+        button.setAccessibilityValue(state.accessibilityValue)
         let text = MenuBarText(state: state, rateDigits: rateWidth.digits)
         guard text != shownText else { return }
         shownText = text

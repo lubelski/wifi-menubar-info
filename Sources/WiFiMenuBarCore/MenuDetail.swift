@@ -51,14 +51,16 @@ extension WiFiState {
         }
     }
 
-    /// The whole state in words, for VoiceOver.
-    public var accessibilityLabel: String {
-        guard case .connected(let snapshot) = self else { return problem ?? "" }
+    /// The state in words, for VoiceOver, which first reads the item's label, "Wi-Fi".
+    public var accessibilityValue: String {
+        guard case .connected(let snapshot) = self else {
+            return MenuBarText(state: self).details.first?.text ?? ""
+        }
         var parts: [String] = []
         if let name = snapshot.networkName { parts.append(name) }
         if let signal = snapshot.signalDBm { parts.append("signal \(signalPercent(dBm: signal)) percent") }
         if snapshot.linkRateMbps != nil { parts.append("\(Format.rate(snapshot)) megabits per second") }
-        return "Wi-Fi: " + parts.joined(separator: ", ")
+        return parts.joined(separator: ", ")
     }
 }
 

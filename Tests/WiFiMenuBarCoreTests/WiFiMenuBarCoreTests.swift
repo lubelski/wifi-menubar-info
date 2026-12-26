@@ -100,7 +100,8 @@ func anyNetworkNameStaysOnOneLine(name: String, shown: String) {
     #expect(MenuDetail.standard.value(in: state) == "Wi-Fi 6E (802.11ax)")
 }
 
-@Test func accessibilityLabels() {
-    #expect(WiFiState(example).accessibilityLabel == "Wi-Fi: Example, signal 93 percent, 573 megabits per second")
-    #expect(WiFiState.off.accessibilityLabel == "Wi-Fi Is Off")
+@Test func accessibilityValues() {
+    #expect(WiFiState(example).accessibilityValue == "Example, signal 93 percent, 573 megabits per second")
+    #expect(WiFiState.off.accessibilityValue == "Off")
+    #expect(WiFiState.notConnected.accessibilityValue == "Not Connected")
 }
