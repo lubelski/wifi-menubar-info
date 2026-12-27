@@ -31,10 +31,20 @@ public struct MenuBarText: Equatable, Sendable {
         case .notConnected: details = [Details("Not Connected")]
         case .connected(let snapshot):
             if let networkName = snapshot.networkName { name = Self.singleLine(networkName) }
-            let short = "\(Format.percent(snapshot)) \(Format.rate(snapshot))"
-            let widest = "100% " + String(repeating: "0", count: rateDigits)
-            details = [Details("\(short) Mbps", widest: "\(widest) Mbps"), Details(short, widest: widest)]
+            let percent = Format.percent(snapshot)
+            let rate = Format.rate(snapshot)
+            let widest = "100% - " + String(repeating: "0", count: rateDigits)
+            details = [
+                Details(Self.joined(percent, rate.map { "\($0) Mbps" }), widest: "\(widest) Mbps"),
+                Details(Self.joined(percent, rate), widest: widest),
+            ]
         }
+    }
+
+    /// Leaves out a reading that is missing. A stand-in dash would run into the one between them.
+    private static func joined(_ percent: String?, _ rate: String?) -> String {
+        let readings = [percent, rate].compactMap(\.self)
+        return readings.isEmpty ? "Connected" : readings.joined(separator: " - ")
     }
 
     /// A network name can hold any characters, line breaks included.
@@ -56,6 +66,6 @@ public struct RateWidth: Equatable, Sendable {
 
     public mutating func update(for state: WiFiState) {
         guard case .connected(let snapshot) = state else { digits = Self.minimumDigits; return }
-        digits = max(digits, Format.rate(snapshot).count)
+        digits = max(digits, Format.rate(snapshot)?.count ?? 0)
     }
 }

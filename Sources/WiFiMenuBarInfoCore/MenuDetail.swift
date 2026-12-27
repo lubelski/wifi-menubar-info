@@ -27,7 +27,7 @@ public enum MenuDetail: CaseIterable, Sendable {
             guard let signal = snapshot.signalDBm else { return "\(noise) dBm" }
             return "\(noise) dBm (SNR \(signal - noise) dB)"
         case .linkRate:
-            return snapshot.linkRateMbps == nil ? nil : "\(Format.rate(snapshot)) Mbps"
+            return Format.rate(snapshot).map { "\($0) Mbps" }
         case .channel:
             guard let channel = snapshot.channel else { return nil }
             let extras = [channel.bandGHz.map { "\($0) GHz" }, channel.widthMHz.map { "\($0) MHz wide" }].compactMap(\.self)
@@ -59,20 +59,18 @@ extension WiFiState {
         var parts: [String] = []
         if let name = snapshot.networkName { parts.append(name) }
         if let signal = snapshot.signalDBm { parts.append("signal \(signalPercent(dBm: signal)) percent") }
-        if snapshot.linkRateMbps != nil { parts.append("\(Format.rate(snapshot)) megabits per second") }
+        if let rate = Format.rate(snapshot) { parts.append("\(rate) megabits per second") }
         return parts.joined(separator: ", ")
     }
 }
 
 enum Format {
-    static let missing = "–"
-
-    static func percent(_ snapshot: WiFiSnapshot) -> String {
-        snapshot.signalDBm.map { "\(signalPercent(dBm: $0))%" } ?? "\(missing)%"
+    static func percent(_ snapshot: WiFiSnapshot) -> String? {
+        snapshot.signalDBm.map { "\(signalPercent(dBm: $0))%" }
     }
 
-    static func rate(_ snapshot: WiFiSnapshot) -> String {
-        snapshot.linkRateMbps.map { "\(Int($0.rounded()))" } ?? missing
+    static func rate(_ snapshot: WiFiSnapshot) -> String? {
+        snapshot.linkRateMbps.map { "\(Int($0.rounded()))" }
     }
 
     static func standard(_ standard: WiFiSnapshot.Standard, bandGHz: String?) -> String {

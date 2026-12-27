@@ -1,10 +1,10 @@
 # wifi-menubar-info
 
-<img src="docs/icon.png" width="128" alt="The wifi-menubar-info app icon: white Wi-Fi arcs above a long bar and a shorter, fainter bar, on a blue background">
+<img src="docs/icon.png" width="128" alt="The wifi-menubar-info app icon: a long white bar over a shorter, fainter one, to the left of a white Wi-Fi symbol, on a blue background">
 
 A small macOS menu bar app that shows the name of your Wi-Fi network, with the signal and link rate in smaller text below it.
 
-<img src="docs/menubar-text.png" width="640" alt="The menu bar text on light and dark menu bars: a network name over 93% 573 Mbps, then other kinds of network name, no Location access, not connected, and Wi-Fi off">
+<img src="docs/menubar-text.png" width="640" alt="The menu bar text on light and dark menu bars: a network name over 93% - 573 Mbps, then other kinds of network name, no Location access, not connected, and Wi-Fi off">
 
 The name sets the width. Under a short name, the details drop "Mbps" to stay narrow. Only a very long name is cut off.
 
