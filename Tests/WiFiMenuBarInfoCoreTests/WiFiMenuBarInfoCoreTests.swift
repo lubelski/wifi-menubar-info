@@ -105,3 +105,10 @@ func anyNetworkNameStaysOnOneLine(name: String, shown: String) {
     #expect(WiFiState.off.accessibilityValue == "Off")
     #expect(WiFiState.notConnected.accessibilityValue == "Not Connected")
 }
+
+@Test func onlyABuildWithAFeedAndAKeyUpdatesItself() {
+    #expect(AppUpdates.hasFeed(["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"]))
+    #expect(!AppUpdates.hasFeed(["SUFeedURL": "https://example.com/appcast.xml"]))
+    #expect(!AppUpdates.hasFeed(["SUFeedURL": "", "SUPublicEDKey": "key"]))
+    #expect(!AppUpdates.hasFeed(nil))
+}
