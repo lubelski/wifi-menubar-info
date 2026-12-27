@@ -1,4 +1,4 @@
-// Draws docs/menubar-text.png and docs/name-sizes.png. Run it through
+// Draws docs/menubar.png, docs/menubar-text.png, and docs/name-sizes.png. Run it through
 // scripts/render-menubar-text.sh, which compiles it with the app's drawing code.
 import AppKit
 import WiFiMenuBarInfoCore
@@ -33,13 +33,34 @@ func drawInMenuBar(_ image: NSImage, at origin: NSPoint, color: NSColor) {
     context.endTransparencyLayer()
 }
 
+let bars: [(NSAppearance.Name, NSColor, NSColor)] = [
+    (.aqua, NSColor(white: 0.93, alpha: 1), .black),
+    (.darkAqua, NSColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1), .white),
+]
+
+/// The README's picture: one item, centered on a light and a dark menu bar, with smooth edges.
+func writeHero(_ image: NSImage, to name: String) throws {
+    let bar = NSSize(width: image.size.width + 32, height: 24), gap: CGFloat = 8
+    let size = NSSize(width: 2 * bar.width + gap, height: bar.height)
+    let picture = bitmap(size, scale: 6) {
+        for (column, (appearance, background, foreground)) in bars.enumerated() {
+            let rect = NSRect(origin: NSPoint(x: CGFloat(column) * (bar.width + gap), y: 0), size: bar)
+            background.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: 3, yRadius: 3).fill()
+            let origin = NSPoint(x: rect.minX + 16, y: (bar.height - image.size.height) / 2)
+            NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
+                drawInMenuBar(image, at: origin, color: foreground)
+            }
+        }
+    }
+    let url = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(name)
+    try picture.representation(using: .png, properties: [:])!.write(to: url)
+    print("Wrote \(url.path)")
+}
+
 func write(_ rows: [Row], to name: String) throws {
     let labelWidth: CGFloat = 126, barWidth: CGFloat = 130, barHeight: CGFloat = 24, gap: CGFloat = 4
     let size = NSSize(width: labelWidth + 2 * (barWidth + gap), height: CGFloat(rows.count) * (barHeight + gap) + gap)
-    let bars: [(NSAppearance.Name, NSColor, NSColor)] = [
-        (.aqua, NSColor(white: 0.93, alpha: 1), .black),
-        (.darkAqua, NSColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1), .white),
-    ]
     let sheet = bitmap(size, scale: 2) {
         NSColor.white.setFill()
         NSRect(origin: .zero, size: size).fill()
@@ -83,6 +104,8 @@ func connected(_ name: String?, signal: Int = -35, rate: Double = 573) -> MenuBa
 let usual = "Maple Street Upstairs"
 let short = "Den"
 let veryLong = "The Quick Brown Fox Guest WiFi 5"
+
+try writeHero(MenuBarDrawing.image(for: connected(usual)), to: "menubar.png")
 
 try write([
     ("Usual", connected(usual)),

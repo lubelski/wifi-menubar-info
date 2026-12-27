@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Draws the menu bar text with the app's own code, on light and dark menu bars, without opening
 # a window. It uses stand-in network names. It writes to docs/, or to the folder given:
+#   menubar.png       the usual case, for the README
 #   menubar-text.png  every state and several kinds of network name
 #   name-sizes.png    the network name at each candidate size
-# Both show the pixels of a Retina display, enlarged 3 times. It also prints each item's width.
+# The last two show the pixels of a Retina display, enlarged 3 times. It also prints each item's width.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
