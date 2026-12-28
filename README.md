@@ -12,7 +12,7 @@ Click it for more, such as the channel, noise, and IP address. Click a row to co
 
 You need macOS 27 and a Mac with Apple silicon.
 
-1. Download the zip from the [latest release](https://github.com/lubelski/wifi-menubar-info/releases/latest) and unzip it.
+1. Download the zip from the [latest release](https://github.com/structuralists/wifi-menubar-info/releases/latest) and unzip it.
 2. Move the app to Applications and open it.
 3. Allow Location access when macOS asks.
 
