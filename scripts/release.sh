@@ -40,7 +40,7 @@
 #
 # Environment, all optional:
 #   WIFI_MENUBAR_INFO_RELEASE_REPO      The GitHub repository that hosts releases. Defaults to
-#                                       lubelski/wifi-menubar-info. Installed copies download the feed
+#                                       structuralists/wifi-menubar-info. Installed copies download the feed
 #                                       and the zip without signing in, so it must be public.
 #   NOTARY_KEY_FILE                     The API key's .p8 file, its key ID, and its issuer ID.
 #   NOTARY_KEY_ID                       Used only when all three are set, ahead of the conf file.
@@ -71,7 +71,7 @@ else
   [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || usage
 fi
 
-REPO="${WIFI_MENUBAR_INFO_RELEASE_REPO:-lubelski/wifi-menubar-info}"
+REPO="${WIFI_MENUBAR_INFO_RELEASE_REPO:-structuralists/wifi-menubar-info}"
 NOTARY_PROFILE="${WIFI_MENUBAR_INFO_NOTARY_PROFILE:-AIMeter}"
 TAG="v$VERSION"
 SPARKLE_BIN=.build/artifacts/sparkle/Sparkle/bin

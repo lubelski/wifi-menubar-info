@@ -5,7 +5,7 @@
 You need macOS 27, Apple silicon, and Xcode with Swift 6.4 or later.
 
 ```sh
-git clone https://github.com/lubelski/wifi-menubar-info.git
+git clone https://github.com/structuralists/wifi-menubar-info.git
 cd wifi-menubar-info
 ./scripts/bundle.sh --install
 ```
