@@ -48,7 +48,10 @@ The percentage is a straight line from 0% at -100 dBm to 100% at -30 dBm. There 
 
 `scripts/release.sh <version>` builds, notarizes, and publishes a GitHub Release with the zipped app and `appcast.xml`, the feed that installed copies update from with [Sparkle](https://sparkle-project.org). The top of the script lists the one-time setup.
 
+Each version is published as a prerelease first. A separate workstation starts it and lets the release before update itself to it. Only then does the script make it the latest release, which is where installed copies look. If that fails, or no answer comes within 10 minutes, the script removes the prerelease and its tag and exits with an error.
+
 ```sh
 scripts/release.sh --check          # says whether this Mac can release, changes nothing
 scripts/release.sh 1.2.0 --dry-run  # builds the files into build/release, publishes nothing
+scripts/release.sh 1.2.0 --without-start-check  # publishes at once, when the workstation is not there
 ```

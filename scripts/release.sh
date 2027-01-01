@@ -4,10 +4,20 @@
 #   scripts/release.sh 1.2.0            # publish version 1.2.0 from main
 #   scripts/release.sh 1.2.0 --dry-run  # build the files into build/release, publish nothing
 #   scripts/release.sh --check          # say whether this Mac can release now, change nothing
+#   scripts/release.sh 1.2.0 --without-start-check  # publish at once, see below
 #
 # A release is a GitHub Release tagged v<version> with two files: the zipped app and
 # appcast.xml, the feed Sparkle reads. Installed copies fetch the feed from the latest
-# release, so publishing the release is what ships the update.
+# release, so making a release the latest is what ships the update.
+#
+# It is published as a prerelease first, which installed copies are not offered. The
+# agents' workstation sees it, starts the app, lets the release before update itself to it,
+# and writes the result as a commit status. Only when that passed does this script make it
+# the latest release. When it failed, or no answer came, the script removes the prerelease
+# and its tag again and exits with an error. A tag left behind would pass for a release.
+# If the script is killed while it waits, remove both by hand.
+#
+# --without-start-check skips all that, for when the workstation is not there to answer.
 #
 # --check needs no version and no clean tree. It prints one line for each of the Developer
 # ID identity, the notarization credentials (with a real notarytool history call), the
@@ -56,6 +66,7 @@ cd "$(dirname "$0")/.."
 
 usage() {
   echo "usage: scripts/release.sh <version> [--dry-run]   (for example 1.2.0)" >&2
+  echo "       scripts/release.sh <version> --without-start-check" >&2
   echo "       scripts/release.sh --check" >&2
   exit 2
 }
@@ -63,6 +74,7 @@ usage() {
 VERSION="${1:-}"
 CHECK_ONLY=false
 DRY_RUN=false
+START_CHECK=true
 if [[ "$VERSION" == "--check" ]]; then
   CHECK_ONLY=true
   [[ $# -eq 1 ]] || usage
@@ -71,6 +83,7 @@ else
   case "$#:${2:-}" in
     1:) ;;
     2:--dry-run) DRY_RUN=true ;;
+    2:--without-start-check) START_CHECK=false ;;
     *) usage ;;
   esac
   [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || usage
@@ -281,7 +294,96 @@ fi
 
 # --- Publish ---
 
+TAG_MADE=false
+TAG_PUSHED=false
+SHIPPED=false
+
+# What GitHub has for the tag now: shipped, unshipped (a prerelease or a draft), none, or
+# unknown when it does not answer.
+release_state() {
+  local answer
+  if answer="$(gh release view "$TAG" --repo "$REPO" --json isDraft,isPrerelease \
+    -q 'if .isDraft or .isPrerelease then "unshipped" else "shipped" end' 2>&1)"; then
+    echo "$answer"
+  elif [[ "$answer" == *"release not found"* ]]; then
+    echo none
+  else
+    echo unknown
+  fi
+}
+
+# Runs however the script ends. Removes what this run published, unless it shipped.
+remove_unshipped() {
+  local code=$? left=""
+  trap - EXIT
+  if $SHIPPED || ! $TAG_MADE; then exit "$code"; fi
+  [[ $code -ne 0 ]] || code=1
+  if $TAG_PUSHED; then
+    case "$(release_state)" in
+      shipped)
+        echo "error: $TAG is a full release, so it was left in place. Look at it: installed copies may have it." >&2
+        exit "$code"
+        ;;
+      unknown)
+        echo "error: GitHub does not say whether $TAG shipped, so nothing was removed. If it is still a prerelease, remove it and its tag by hand." >&2
+        exit "$code"
+        ;;
+      unshipped) gh release delete "$TAG" --repo "$REPO" --yes || left="the prerelease $TAG" ;;
+    esac
+    git push --quiet origin ":refs/tags/$TAG" || left="${left:+$left and }the tag $TAG on GitHub"
+  fi
+  git tag -d "$TAG" >/dev/null || left="${left:+$left and }the local tag $TAG"
+  if [[ -n "$left" ]]; then
+    echo "error: $TAG did not ship, and could not be cleaned up. Remove by hand: $left" >&2
+  else
+    echo "$TAG did not ship. Its prerelease and tag are removed." >&2
+  fi
+  exit "$code"
+}
+
+# Waits for the workstation to start this very zip. Every status it writes names the zip's
+# SHA-256, so an answer about another build is never taken for this one.
+wait_for_start_check() {
+  local commit digest answer state="" started=false waited=0
+  commit="$(git rev-parse HEAD)"
+  digest="$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)"
+  echo "Waiting for the workstation to start $TAG"
+  while (( waited < 600 )); do
+    sleep 10
+    waited=$((waited + 10))
+    answer="$(gh api "repos/$REPO/commits/$commit/statuses?per_page=100" -q "
+      [.[] | select(.context == \"starts-on-workstation\" and ((.description // \"\") | contains(\"$digest\")))]
+      | first // empty | .state + \" \" + .description" 2>/dev/null || true)"
+    state="${answer%% *}"
+    case "$state" in
+      success) echo "The workstation started it: ${answer#* }"; return 0 ;;
+      failure | error) fail "the start check did not pass: ${answer#* }" ;;
+      pending) started=true ;;
+    esac
+    if ! $started && (( waited >= 180 )); then
+      fail "the workstation did not begin the start check within 3 minutes. Is it on?"
+    fi
+  done
+  fail "the start check gave no result within 10 minutes"
+}
+
+trap remove_unshipped EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+
 git tag "$TAG"
+TAG_MADE=true
 git push origin "$TAG"
-gh release create "$TAG" "$ZIP" "$OUT/appcast.xml" --repo "$REPO" --title "wifi-menubar-info $VERSION" --generate-notes
+TAG_PUSHED=true
+PRERELEASE_ARGS=()
+$START_CHECK && PRERELEASE_ARGS=(--prerelease)
+gh release create "$TAG" "$ZIP" "$OUT/appcast.xml" --repo "$REPO" --title "wifi-menubar-info $VERSION" \
+  --generate-notes ${PRERELEASE_ARGS[@]+"${PRERELEASE_ARGS[@]}"}
+if $START_CHECK; then
+  wait_for_start_check
+  # The answer can get lost after GitHub made the change, so ask what it is now.
+  gh release edit "$TAG" --repo "$REPO" --prerelease=false --latest || [[ "$(release_state)" == shipped ]] \
+    || fail "GitHub did not make $TAG the latest release"
+fi
+SHIPPED=true
 echo "Released $TAG. Installed copies pick it up at their next update check."
